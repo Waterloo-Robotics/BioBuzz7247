@@ -21,15 +21,15 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 public class Auto_2026_2027 extends OpMode {
 
     //---Declare OpMode members.---//
-    private DcMotor frontLeftDrive;
-    private DcMotor frontRightDrive;
-    private DcMotor backLeftDrive;
-    private DcMotor backRightDrive;
+    private DcMotor motorFR = null;
+    private DcMotor motorFL = null;
+    private DcMotor motorBR = null;
+    private DcMotor motorBL = null;
     private DcMotor flywheel;
     private DcMotor transfer;
     private DcMotor intake;
     // IMU Stuff
-    IMU imu;
+
     private double yaw;
     private ElapsedTime runtime = new ElapsedTime();
 
@@ -41,13 +41,11 @@ public class Auto_2026_2027 extends OpMode {
         // Get a reference to the sensor
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        frontLeftDrive = hardwareMap.get(DcMotor.class, "motorFL");
-        frontRightDrive = hardwareMap.get(DcMotor.class, "motorFR");
-        backLeftDrive = hardwareMap.get(DcMotor.class, "motorBL");
-        backRightDrive = hardwareMap.get(DcMotor.class, "motorBR");
-
-        // IMU - FIELD CENTRIC STUFF!! //
-        imu = hardwareMap.get(IMU.class, "imu");
+        motorFR = hardwareMap.get(DcMotor.class, "motorFR");
+        motorFL = hardwareMap.get(DcMotor.class, "motorFL");
+        motorBR = hardwareMap.get(DcMotor.class, "motorBR");
+        motorBL = hardwareMap.get(DcMotor.class, "motorBL");
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
         // Configure the sensor
         configurePinpoint();
@@ -55,25 +53,10 @@ public class Auto_2026_2027 extends OpMode {
         // Set the location of the robot - this should be the place you are starting the robot from
         pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
 
-        // NOTE: If the logo of control hub that says "Control Hub" is facing right ex: robot is facing forward and its on its right side. . then tell the firectiong its facing right.
-        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
-        RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
-
-        // Defining stuff frfr.. I think? - Brayyten
-        RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
-
-        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-
-       // flywheel.setDirection(DcMotor.Direction.FORWARD);
-       // transfer.setDirection(DcMotor.Direction.FORWARD);
-       // intake.setDirection(DcMotor.Direction.FORWARD);
-
-        // Initializing the IMU's orientation..
-        // Note: if you choose two conflicting directions, this initialization will cause a code exception.
-        imu.initialize(new IMU.Parameters(orientationOnRobot));
+        motorFR.setDirection(DcMotor.Direction.FORWARD);
+        motorFL.setDirection(DcMotor.Direction.REVERSE);
+        motorBL.setDirection(DcMotor.Direction.REVERSE);
+        motorBR.setDirection(DcMotor.Direction.FORWARD);
     }
 
     @Override
@@ -86,10 +69,22 @@ public class Auto_2026_2027 extends OpMode {
         pinpoint.update();
         Pose2D pose2D = pinpoint.getPosition();
 
-        displayIMU();
+        yaw = - pose2D.getHeading(AngleUnit.DEGREES);
+
+        double robotXDestination = 1;
+        double robotYDestination = 10;
+        double robotYawDesired = 0;
+
+        double robotXPosition = pose2D.getX(DistanceUnit.INCH);
+        double robotYPosition = pose2D.getY(DistanceUnit.INCH);
+
+        // Get error
+        double robotPinpointXError = Math.max (0.5, robotXDestination - robotXPosition);
+        double robotPinpointYError = Math.max (0.5, robotYDestination - robotYPosition);
+        double robotYawError = robotYawDesired - pose2D.getHeading(AngleUnit.DEGREES);
 
         //Auto Druve vase!
-        auto_drivebase();
+        auto_drivebase(robotPinpointXError, robotPinpointYError, robotYawError);
 
         // telememtery
         telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
@@ -97,40 +92,6 @@ public class Auto_2026_2027 extends OpMode {
         telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.DEGREES));
     }
 
-    public void displayIMU()
-    {
-        {
-            //telemetry.addData("Hub orientation", "Logo=%s   USB=%s\n ", logoDirection, usbDirection);
-
-            // Check to see if heading reset is requested
-            if (gamepad1.options) {
-                telemetry.addData("Yaw", "Resetting\n");
-                imu.resetYaw();
-            } else {
-                telemetry.addData("Yaw", "Press options (menu) on Gamepad to reset\n");
-            }
-
-            // Show the elapsed game time and wheel power.
-            telemetry.addData("Status", "Run Time: " + runtime.toString());
-            //telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
-
-            // Retrieve Rotational Angles and Velocities for IMU
-            YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
-            AngularVelocity angularVelocity = imu.getRobotAngularVelocity(AngleUnit.DEGREES);
-
-            // field centric
-            yaw = orientation.getYaw(AngleUnit.RADIANS);
-
-            // IMU Telemetry
-            telemetry.addData("Yaw (Z)", "%.2f Deg. (Heading)", orientation.getYaw(AngleUnit.DEGREES));
-            telemetry.addData("Pitch (X)", "%.2f Deg.", orientation.getPitch(AngleUnit.DEGREES));
-            telemetry.addData("Roll (Y)", "%.2f Deg.\n", orientation.getRoll(AngleUnit.DEGREES));
-            telemetry.addData("Yaw (Z) velocity", "%.2f Deg/Sec", angularVelocity.zRotationRate);
-            telemetry.addData("Pitch (X) velocity", "%.2f Deg/Sec", angularVelocity.xRotationRate);
-            telemetry.addData("Roll (Y) velocity", "%.2f Deg/Sec", angularVelocity.yRotationRate);
-            telemetry.update();
-        }
-    }
     public void configurePinpoint(){
 
         pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
@@ -143,39 +104,29 @@ public class Auto_2026_2027 extends OpMode {
         pinpoint.resetPosAndIMU();
     }
 
-    public void auto_drivebase(){
-        pinpoint.update();
+    public void auto_drivebase(double drive_Input, double strafe_Input, double driveTurn){
 
-        double robotXDestination = 1;
-        double robotYDestination = 10;
+        double theta = Math.atan2(drive_Input, strafe_Input);
+        double r = Math.hypot(strafe_Input, drive_Input);
 
+        theta = AngleUnit.normalizeRadians(theta - yaw);
 
-        Pose2D pose2D = pinpoint.getPosition();
-        double robotXPosition = pose2D.getX(DistanceUnit.INCH);
-        double robotYPosition = pose2D.getY(DistanceUnit.INCH);
+        double drive_Mod = r * Math.sin(theta);
+        double strafe_Mod = r * Math.cos(theta);
 
-        // Get error
-        double robotPinpointXError = robotXDestination - robotXPosition;
-        double robotPinpointYError = robotYDestination - robotYPosition;
-
-        // Field Centric stuff
-        double x_Mod = -(robotPinpointYError * Math.cos(yaw) + robotPinpointYError * Math.sin(yaw));
-        double y_Mod = -robotPinpointXError * Math.sin(yaw) + robotPinpointYError * Math.cos(yaw);
-//        double x_Mod = robotPinpointYError * Math.cos(yaw) + robotPinpointXError * Math.sin(yaw);
-//        double y_Mod = robotPinpointXError * Math.cos(yaw) - robotPinpointYError * Math.sin(yaw);
-
-//        if (robotPinpointXError > 0.5 && robotPinpointYError > 0.5);
-//        {
-//            stop();
-//        }
-        frontRightDrive.setPower(y_Mod);
-        backRightDrive.setPower(y_Mod);
-        frontLeftDrive.setPower(x_Mod);
-        backLeftDrive.setPower(x_Mod);
-
+        //Translate inputs to outputs for motors
+        motorBL.setPower (drive_Mod + driveTurn - strafe_Mod);
+        motorBR.setPower (drive_Mod - driveTurn + strafe_Mod);
+        motorFL.setPower (drive_Mod + driveTurn + strafe_Mod);
+        motorFR.setPower (drive_Mod - driveTurn - strafe_Mod);
 
         // Telemetry
-        telemetry.addData("X Error", robotPinpointXError);
-        telemetry.addData("Y Error", robotPinpointYError);
+        telemetry.addData("X Error", drive_Input);
+        telemetry.addData("Y Error", strafe_Input);
+
+        if (drive_Input < 0.5 && strafe_Input < 0.5);
+        {
+            stop();
+        }
     }
 }
