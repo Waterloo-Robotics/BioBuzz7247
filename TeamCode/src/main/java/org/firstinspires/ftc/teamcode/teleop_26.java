@@ -1,12 +1,7 @@
 
 package org.firstinspires.ftc.teamcode;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.Table2D;
-
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -17,6 +12,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 // IMU Imports
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
 
@@ -38,20 +35,16 @@ public class teleop_26 extends OpMode
     boolean intakeOn = false;
     boolean transferOn = false;
     boolean flywheelOn = false;
-    private double flywheelPresetPower;
-    private float[] distance = {22, 30, 35, 40,44,52,56,69,81,125,126};
-    private float[] flywheelPower = {2700, 3000, 3000, 3000, 3300, 3200, 3300, 3500, 3350, 4000,4000};
-    private Table2D flywheel_speed_table = new Table2D(distance, flywheelPower);
+    private double flywheelPower;
 
+    // PP stuff
+    GoBildaPinpointDriver pinpoint;
 
-    // IMU Stuff
-    IMU imu;
     private double yaw;
 
     @Override
     public void init() {
-
-        flywheelPresetPower = 0.53;
+        flywheelPower = 0.53;
         telemetry.addData("Status", "Initialized");
 
         // Wheel Hardware Map
@@ -61,28 +54,16 @@ public class teleop_26 extends OpMode
         motorBR = hardwareMap.get(DcMotor.class, "motorBR");
 
         // Robot Components Hardware Map
-        flywheel = hardwareMap.get(DcMotor.class, "flywheelMotor");
-        transfer = hardwareMap.get(DcMotor.class, "transferMotor");
-        intake = hardwareMap.get(DcMotor.class, "intakeMotor");
+        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
+        intake = hardwareMap.get(DcMotor.class, "intake");
 
-        // IMU - FIELD CENTRIC STUFF!! //
-        imu = hardwareMap.get(IMU.class, "imu");
+        // Pinpoint IMU!
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
+        // Configure the PP
+        configurePinpoint();
 
-        // NOTE: If the logo of control hub that says "Control Hub" is facing right ex: robot is facing forward and its on its right side. . then tell the firectiong its facing right.
-        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
-        RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
-
-        // Defining stuff frfr.. I think? - Brayyten
-        RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
-
-        // Initializing the IMU's orientation..
-        // Note: if you choose two conflicting directions, this initialization will cause a code exception.
-        imu.initialize(new IMU.Parameters(orientationOnRobot));
-
-        // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
-        // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
-        // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
         motorFL.setDirection(DcMotor.Direction.REVERSE);
         motorBL.setDirection(DcMotor.Direction.REVERSE);
         motorFR.setDirection(DcMotor.Direction.FORWARD);
@@ -90,64 +71,37 @@ public class teleop_26 extends OpMode
 
         flywheel.setDirection(DcMotor.Direction.REVERSE);
 
+
+        // Set the location of the robot - this should be the place you are starting the robot from
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
+
         // Tell the driver that initialization is complete.
         telemetry.addData("Status", "Initialized");
     }
 
-
-    // Code to run REPEATEDLY after the driver hits INIT, but before they hit START
-    @Override
-    public void init_loop() {
-
-    }
-
-     // * Code to run ONCE when the driver hits START
     @Override
     public void start() {
         runtime.reset();
     }
 
-
-    // * Code to run REPEATEDLY after the driver hits START but before they hit STOP
-    // Stuff below is how you call on stuff!!
     @Override
     public void loop() {
+        pinpoint.update();
+        Pose2D pose2D = pinpoint.getPosition();
 
-        // POV Mode uses left stick to go forward, and right stick to turn.
-        // - This uses basic math to combine motions and is easier to drive straight.
-        double yPower = gamepad1.left_stick_y;
-        double turnPower = gamepad1.right_stick_x;
-        double xPower = gamepad1.left_stick_x;
+        telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
+        telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));
+        telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.RADIANS));
 
-        // Field Centric stuff
-        //double x_Mod = yPower * Math.cos(yaw) + xPower * Math.sin(yaw);
-        //double y_Mod = xPower * Math.cos(yaw) - yPower * Math.sin(yaw);
-
-        double x_Mod = -(xPower * Math.cos(yaw) + yPower * Math.sin(yaw));
-        double y_Mod = -xPower * Math.sin(yaw) + yPower * Math.cos(yaw);
-
-        // Setup a variable for each drive wheel to save power level for telemetry
-        //double leftPower;
-        //double rightPower;
-
-        // Send calculated power to wheels
-        motorFR.setPower(y_Mod - turnPower - x_Mod);
-        motorBR.setPower(y_Mod - turnPower + x_Mod);
-        motorFL.setPower(y_Mod + turnPower - x_Mod);
-        motorBL.setPower(y_Mod + turnPower + x_Mod);
-//        motorFR.setPower(yPower - turnPower - xPower);
-//        motorBR.setPower(yPower - turnPower + xPower);
-//        motorFL.setPower(yPower + turnPower + xPower);
-//        motorBL.setPower(yPower + turnPower - xPower);
-
-        // call upon imu
-        displayIMU();
+        yaw = -pose2D.getHeading(AngleUnit.RADIANS);
 
         // call upon robot components
         flywheel();
         intake();
         transfer();
+        driveBase();
 
+        // Begin Controls
         // Transfer activate
         if (gamepad1.left_trigger > 0.5 || gamepad2.left_trigger > 0.5)
         {
@@ -167,16 +121,50 @@ public class teleop_26 extends OpMode
             flywheelOn = !flywheelOn;
         }
 
+        if (gamepad1.dpadDownWasPressed()) {
+            flywheelPower = .60;
+        }
+        if (gamepad1.dpadUpWasPressed()) {
+            flywheelPower = 0.55;
+        }
+        if(gamepad1.options) {
+            // You could use readings from April Tags here to give a new known position to the pinpoint
+            pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
+        }
+        // End Controls
+    }
+
+    public void driveBase()
+    {
+        //Get variables from the gamepad
+        double drive_Input = gamepad1.left_stick_y;
+        double strafe_Input = gamepad1.left_stick_x;
+        double driveTurn = gamepad1.right_stick_x;
+
+        double theta = Math.atan2(drive_Input, strafe_Input);
+        double r = Math.hypot(strafe_Input, drive_Input);
+
+        theta = AngleUnit.normalizeRadians(theta - yaw);
+
+        double drive_Mod = r * Math.sin(theta);
+        double strafe_Mod = r * Math.cos(theta);
+
+        //Translate inputs to outputs for motors
+        motorBL.setPower (drive_Mod + driveTurn - strafe_Mod);
+        motorBR.setPower (drive_Mod - driveTurn - strafe_Mod);
+        motorFL.setPower (drive_Mod + driveTurn + strafe_Mod);
+        motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
 
     }
 
+    // Begin Controls
     public void flywheel()
     {
 //        flywheelOn = gamepad1.right_bumper;
 
         // Flywheel on
         if(flywheelOn){
-            flywheel.setPower(flywheelPresetPower);
+            flywheel.setPower(flywheelPower);
         }
         else{
             flywheel.setPower(0);
@@ -204,40 +192,18 @@ public class teleop_26 extends OpMode
         }
     }
 
+    // End controls
+    public void configurePinpoint(){
 
-    public void displayIMU()
-    {
-        {
-            //telemetry.addData("Hub orientation", "Logo=%s   USB=%s\n ", logoDirection, usbDirection);
+        pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
 
-            // Check to see if heading reset is requested
-            if (gamepad1.options) {
-                telemetry.addData("Yaw", "Resetting\n");
-                imu.resetYaw();
-            } else {
-                telemetry.addData("Yaw", "Press options (menu) on Gamepad to reset\n");
-            }
+        // X and Y positions
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                //X Top, Y Bottom
+                GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-            // Show the elapsed game time and wheel power.
-            telemetry.addData("Status", "Run Time: " + runtime.toString());
-            //telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
-
-            // Retrieve Rotational Angles and Velocities for IMU
-            YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
-            AngularVelocity angularVelocity = imu.getRobotAngularVelocity(AngleUnit.DEGREES);
-
-            // field centric
-            yaw = -orientation.getYaw(AngleUnit.RADIANS);
-
-            // IMU Telemetry
-            telemetry.addData("Yaw (Z)", "%.2f Deg. (Heading)", orientation.getYaw(AngleUnit.DEGREES));
-            telemetry.addData("Pitch (X)", "%.2f Deg.", orientation.getPitch(AngleUnit.DEGREES));
-            telemetry.addData("Roll (Y)", "%.2f Deg.\n", orientation.getRoll(AngleUnit.DEGREES));
-            telemetry.addData("Yaw (Z) velocity", "%.2f Deg/Sec", angularVelocity.zRotationRate);
-            telemetry.addData("Pitch (X) velocity", "%.2f Deg/Sec", angularVelocity.xRotationRate);
-            telemetry.addData("Roll (Y) velocity", "%.2f Deg/Sec", angularVelocity.yRotationRate);
-            telemetry.update();
-        }
+        pinpoint.resetPosAndIMU();
     }
 
 }
