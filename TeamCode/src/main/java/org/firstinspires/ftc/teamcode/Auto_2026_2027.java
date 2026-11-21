@@ -70,9 +70,9 @@ public class Auto_2026_2027 extends OpMode {
         Pose2D pose2D = pinpoint.getPosition();
 
         yaw = - pose2D.getHeading(AngleUnit.DEGREES);
-
-        double robotXDestination = 1;
-        double robotYDestination = 10;
+// where robot going
+        double robotXDestination = 5;
+        double robotYDestination = 5;
         double robotYawDesired = 0;
 
         double robotXPosition = pose2D.getX(DistanceUnit.INCH);
@@ -124,9 +124,8 @@ public class Auto_2026_2027 extends OpMode {
         telemetry.addData("X Error", drive_Input);
         telemetry.addData("Y Error", strafe_Input);
 
-        if (drive_Input < 0.5 && strafe_Input < 0.5);
-        {
-            stop();
+        if (drive_Input < 0.2 && strafe_Input < 0.2);{
+
         }
     }
 }
