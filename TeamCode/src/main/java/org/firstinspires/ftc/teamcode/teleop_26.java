@@ -45,8 +45,8 @@ public class teleop_26 extends OpMode
     boolean autoTargeting = true;
     private double flywheelPresetPower;
     private double currentFlywheelPower;
-    private float[] distance = {0, 200, 210, 230, 260, 280};
-    private float[] flywheelPower = {0.0f, 0.53f, 0.50f, 0.56f, 0.62f, 0.75f};
+    private float[] distance = {0, 100, 150, 200, 210, 230, 260, 280, 290, 350, 400};
+    private float[] flywheelPower = {0.0f, 0.5f, 0.51f, 0.51f, 0.53f, 0.54f, 0.55f, 0.56f, 0.57f, 0.0f, 0.0f};
     private Table2D flywheel_speed_table = new Table2D(distance, flywheelPower);
     // score stuff
     private boolean redAud;
@@ -162,6 +162,13 @@ public class teleop_26 extends OpMode
     // Stuff below is how you call on stuff!!
     @Override
     public void loop() {
+
+        if (currentFlywheelPower == 1) {
+            currentFlywheelPower = 0;
+        }
+        if (currentFlywheelPower > 0.64) {
+            currentFlywheelPower = 0.53;
+        }
 
         if (gamepad2.touchpadWasPressed()) {
             if (blueSco == true) {
