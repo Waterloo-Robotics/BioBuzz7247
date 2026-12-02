@@ -62,17 +62,14 @@ public class Auto_2026_2027 extends OpMode {
     @Override
     public void loop()
     {
-        if(gamepad1.a){
-            // You could use readings from April Tags here to give a new known position to the pinpoint
-            pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
-        }
+
         pinpoint.update();
         Pose2D pose2D = pinpoint.getPosition();
 
         yaw = - pose2D.getHeading(AngleUnit.DEGREES);
 // where robot going
-        double robotXDestination = 5;
-        double robotYDestination = 5;
+        double robotXDestination = 0;
+        double robotYDestination = 0;
         double robotYawDesired = 0;
 
         double robotXPosition = pose2D.getX(DistanceUnit.INCH);
