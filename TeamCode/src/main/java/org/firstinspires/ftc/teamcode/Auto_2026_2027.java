@@ -16,6 +16,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.opencv.core.Mat;
 
 @Autonomous(name="Auto_2026_2027", group="Robot")
 public class Auto_2026_2027 extends OpMode {
@@ -68,20 +69,36 @@ public class Auto_2026_2027 extends OpMode {
 
         yaw = - pose2D.getHeading(AngleUnit.DEGREES);
 // where robot going
-        double robotXDestination = 0;
+        // position 1
+        double robotXDestination = 10;
         double robotYDestination = 0;
-        double robotYawDesired = 0;
+        double robotYawDesired = 90;
+
+        // position 2
+//        double robotXDestination = 10;
+//        double robotYDestination = 0;
+//        double robotYawDesired = 90;
+//
+
 
         double robotXPosition = pose2D.getX(DistanceUnit.INCH);
         double robotYPosition = pose2D.getY(DistanceUnit.INCH);
 
         // Get error
-        double robotPinpointXError = Math.max (0.5, robotXDestination - robotXPosition);
-        double robotPinpointYError = Math.max (0.5, robotYDestination - robotYPosition);
+        double robotPinpointXError = robotXDestination - robotXPosition;
+        double robotPinpointYError = robotYDestination - robotYPosition;
         double robotYawError = robotYawDesired - pose2D.getHeading(AngleUnit.DEGREES);
 
+        double robotTotalError = robotPinpointXError + robotPinpointYError + robotYawError;
+
+        double drive_Input = robotPinpointXError / robotTotalError;
+        double strafe_Input = robotPinpointYError / robotTotalError;
+        double turn_Input = (robotYawError / robotTotalError)/2;
+
         //Auto Druve vase!
-        auto_drivebase(robotPinpointXError, robotPinpointYError, robotYawError);
+//        auto_drivebase(robotPinpointXError, robotPinpointYError, robotYawError);
+        auto_drivebase(drive_Input, strafe_Input, turn_Input);
+
 
         // telememtery
         telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
@@ -113,16 +130,13 @@ public class Auto_2026_2027 extends OpMode {
 
         //Translate inputs to outputs for motors
         motorBL.setPower (drive_Mod + driveTurn - strafe_Mod);
-        motorBR.setPower (drive_Mod - driveTurn + strafe_Mod);
+        motorBR.setPower (drive_Mod - driveTurn - strafe_Mod);
         motorFL.setPower (drive_Mod + driveTurn + strafe_Mod);
-        motorFR.setPower (drive_Mod - driveTurn - strafe_Mod);
+        motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
 
         // Telemetry
         telemetry.addData("X Error", drive_Input);
         telemetry.addData("Y Error", strafe_Input);
 
-        if (drive_Input < 0.2 && strafe_Input < 0.2);{
-
         }
     }
-}
