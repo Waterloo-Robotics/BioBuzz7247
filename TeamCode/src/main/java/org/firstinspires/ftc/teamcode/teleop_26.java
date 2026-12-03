@@ -45,7 +45,7 @@ public class teleop_26 extends OpMode
 
     @Override
     public void init() {
-        flywheelPower = 0.53;
+        flywheelPower = 0.525;
         telemetry.addData("Status", "Initialized");
 
         // Wheel Hardware Map
@@ -101,6 +101,16 @@ public class teleop_26 extends OpMode
         intake();
         transfer();
         driveBase();
+
+        if (gamepad1.touchpad) {
+            intake.setPower(-1);
+            flywheel.setPower(-1);
+        } else {
+            intakeOn = false;
+            flywheelOn = false;
+            intake.setPower(0);
+            flywheel.setPower(0);
+        }
 
         // Begin Controls
         // Transfer activate

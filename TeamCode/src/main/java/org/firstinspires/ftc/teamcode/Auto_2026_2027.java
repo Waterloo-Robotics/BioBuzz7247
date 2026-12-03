@@ -34,6 +34,10 @@ public class Auto_2026_2027 extends OpMode {
     private double yaw;
     private ElapsedTime runtime = new ElapsedTime();
 
+    double robotPinpointXError_prev = 0;
+    double robotPinpointYError_prev = 0;
+    double robotYawError_prev = 0;
+
     GoBildaPinpointDriver pinpoint;
 
     @Override
@@ -63,14 +67,14 @@ public class Auto_2026_2027 extends OpMode {
     @Override
     public void loop()
     {
-
         pinpoint.update();
         Pose2D pose2D = pinpoint.getPosition();
 
         yaw = - pose2D.getHeading(AngleUnit.DEGREES);
+
 // where robot going
         // position 1
-        double robotXDestination = 10;
+        double robotXDestination = 0;
         double robotYDestination = 0;
         double robotYawDesired = 90;
 
@@ -78,28 +82,42 @@ public class Auto_2026_2027 extends OpMode {
 //        double robotXDestination = 10;
 //        double robotYDestination = 0;
 //        double robotYawDesired = 90;
-//
 
+        // Trying to get time
+        long time_current = System.nanoTime();
+        long endTime = System.nanoTime();
 
         double robotXPosition = pose2D.getX(DistanceUnit.INCH);
         double robotYPosition = pose2D.getY(DistanceUnit.INCH);
 
         // Get error
-        double robotPinpointXError = robotXDestination - robotXPosition;
-        double robotPinpointYError = robotYDestination - robotYPosition;
-        double robotYawError = robotYawDesired - pose2D.getHeading(AngleUnit.DEGREES);
+        double robotPinpointXError_current = robotXDestination - robotXPosition;
+        double robotPinpointYError_current = robotYDestination - robotYPosition;
+        double robotYawError_current = robotYawDesired - pose2D.getHeading(AngleUnit.DEGREES);
 
-        double robotTotalError = robotPinpointXError + robotPinpointYError + robotYawError;
+        double robotXDerivative = ((robotPinpointXError_current - robotPinpointXError_prev) / (time_current - endTime));
+        double robotYDerivative = ((robotPinpointYError_current - robotPinpointYError_prev) / (time_current - endTime));
+        double robotYawDerivative = ((robotYawError_current - robotYawError_prev) / (time_current - endTime));
 
-        double drive_Input = robotPinpointXError / robotTotalError;
-        double strafe_Input = robotPinpointYError / robotTotalError;
-        double turn_Input = (robotYawError / robotTotalError)/2;
+        double robotTotalError = Math.abs(robotPinpointXError_current) + Math.abs(robotPinpointYError_current) + Math.abs(robotYawError_current);
+
+        double drive_Input = robotPinpointXError_current / robotTotalError;
+        double strafe_Input = robotPinpointYError_current / robotTotalError;
+        double turn_Input = (robotYawError_current / robotTotalError)/4;
 
         //Auto Druve vase!
 //        auto_drivebase(robotPinpointXError, robotPinpointYError, robotYawError);
         auto_drivebase(drive_Input, strafe_Input, turn_Input);
 
+//        if (robotYawError > 10)
+//        {
+//            auto_drivebase(0, 0, turn_Input);
+//        }
 
+//        robotPinpointXError_prev = robotPinpointXError_current;
+//        robotPinpointYError_prev = robotPinpointYError_current;
+//        robotYawError_prev = robotYawError_current;
+//
         // telememtery
         telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
         telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));
@@ -139,4 +157,11 @@ public class Auto_2026_2027 extends OpMode {
         telemetry.addData("Y Error", strafe_Input);
 
         }
+    }
+
+
+    private static class PID
+    {
+        double iohjdfhiosdrhiogdhyorgiurseuisregui
+                ;
     }
