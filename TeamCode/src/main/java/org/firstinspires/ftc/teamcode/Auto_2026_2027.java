@@ -118,7 +118,7 @@ public class Auto_2026_2027 extends OpMode {
 //        robotPinpointYError_prev = robotPinpointYError_current;
 //        robotYawError_prev = robotYawError_current;
 //
-        // telememtery
+        
         telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
         telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));
         telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.DEGREES));
@@ -157,11 +157,4 @@ public class Auto_2026_2027 extends OpMode {
         telemetry.addData("Y Error", strafe_Input);
 
         }
-    }
-
-
-    private static class PID
-    {
-        double iohjdfhiosdrhiogdhyorgiurseuisregui
-                ;
     }
