@@ -67,6 +67,10 @@ public class Auto_2026_2027 extends OpMode {
     @Override
     public void loop()
     {
+        final PID PIDx = new PID(0.5, 0, 0.2);
+        final PID PIDy = new PID(0.5, 0, 0.2);
+        final PID PIDyaw = new PID(0.5, 0, 0.2);
+
         pinpoint.update();
         Pose2D pose2D = pinpoint.getPosition();
 
@@ -109,6 +113,9 @@ public class Auto_2026_2027 extends OpMode {
 //        auto_drivebase(robotPinpointXError, robotPinpointYError, robotYawError);
         auto_drivebase(drive_Input, strafe_Input, turn_Input);
 
+        PIDx.calculate(robotPinpointXError_current, robotPinpointXError_prev, time_current);
+        PIDy.calculate(robotPinpointYError_current, robotPinpointYError_prev, time_current);
+        PIDyaw.calculate(robotYawError_current, robotYawError_prev, time_current);
 //        if (robotYawError > 10)
 //        {
 //            auto_drivebase(0, 0, turn_Input);
@@ -118,7 +125,7 @@ public class Auto_2026_2027 extends OpMode {
 //        robotPinpointYError_prev = robotPinpointYError_current;
 //        robotYawError_prev = robotYawError_current;
 //
-        
+
         telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
         telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));
         telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.DEGREES));
@@ -157,4 +164,22 @@ public class Auto_2026_2027 extends OpMode {
         telemetry.addData("Y Error", strafe_Input);
 
         }
+
+    private static class PID{
+        double kP;
+        double kI;
+        double kD;
+
+        PID(double kP, double kI, double kD)
+        {
+            this.kP = kP;
+            this.kI = kI;
+            this.kD = kD;
+        }
+        double calculate (double error, double error_prev, double delta_time)
+        {
+            double derivative = (error - error_prev) / delta_time;
+            return (kP * error) + (kD * derivative);
+        }
+    }
     }
