@@ -2,34 +2,32 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 // IMU Imports
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.opencv.core.Mat;
+
+import modules.DaDrivebaseModule;
+import modules.PinpointModule;
 
 
 @TeleOp(name="teleop_26", group="Iterative OpMode")
 public class teleop_26 extends OpMode
 {
-    // Declare OpMode members.
+    // -------------- //
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor motorFL = null;
     private DcMotor motorFR = null;
     private DcMotor motorBL = null;
     private DcMotor motorBR = null;
     DaDrivebaseModule drivebase;
-    // Robot components
+
+    // -------------- //
     private DcMotor flywheel;
     private DcMotor transfer;
     private DcMotor intake;
@@ -39,46 +37,36 @@ public class teleop_26 extends OpMode
     boolean flywheelOn = false;
     private double flywheelPower;
 
-    // PP stuff
+    // -------------- //
     GoBildaPinpointDriver pinpoint;
-
-    private double yaw;
 
     @Override
     public void init() {
-        flywheelPower = 0.535;
-        telemetry.addData("Status", "Initialized");
-
-        // Wheel Hardware Map
         motorFR = hardwareMap.get(DcMotor.class, "motorFR");
         motorFL = hardwareMap.get(DcMotor.class, "motorFL");
         motorBL = hardwareMap.get(DcMotor.class, "motorBL");
         motorBR = hardwareMap.get(DcMotor.class, "motorBR");
-
-        // Robot Components Hardware Map
-        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
-        transfer = hardwareMap.get(DcMotor.class, "transfer");
-        intake = hardwareMap.get(DcMotor.class, "intake");
-
-        // Pinpoint IMU!
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-
-        drivebase = new DaDrivebaseModule(motorFL, motorBL, motorBR, motorFR, pinpoint);
-        // Configure the PP
-        configurePinpoint();
 
         motorFL.setDirection(DcMotor.Direction.REVERSE);
         motorBL.setDirection(DcMotor.Direction.REVERSE);
         motorFR.setDirection(DcMotor.Direction.FORWARD);
         motorBR.setDirection(DcMotor.Direction.FORWARD);
+        drivebase = new DaDrivebaseModule(motorFL, motorBL, motorBR, motorFR, pinpoint);
 
+        // -------------- //
+        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
+        intake = hardwareMap.get(DcMotor.class, "intake");
         flywheel.setDirection(DcMotor.Direction.REVERSE);
+        flywheelPower = 0.535;
 
-
+        // -------------- //
+        configurePinpoint();
         // Set the location of the robot - this should be the place you are starting the robot from
         pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
 
-        // Tell the driver that initialization is complete.
+
         telemetry.addData("Status", "Initialized");
     }
 
@@ -90,20 +78,21 @@ public class teleop_26 extends OpMode
     @Override
     public void loop() {
         pinpoint.update();
+        drivebase.update_driveBase(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         Pose2D pose2D = pinpoint.getPosition();
 
-        telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
-        telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));
-        telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.RADIANS));
+        // -------------- //
+        double drive_Input = gamepad1.left_stick_y;
+        double strafe_Input = gamepad1.left_stick_x;
+        double driveTurn = gamepad1.right_stick_x;
 
-        yaw = -pose2D.getHeading(AngleUnit.RADIANS);
-
-        // call upon robot components
+        // -------------- //
         flywheel();
         intake();
         transfer();
-        driveBase();
+        new DaDrivebaseModule(motorBL, motorBR, motorFR, motorFL, pinpoint);
 
+        //------------Intake, Transfer, Flywheel------------//
         if (motorFL.getPower() > 1 || motorFR.getPower() > 1 || motorBR.getPower() > 1 || motorBL.getPower() > 1) {
             motorFL.setPower(0.85);
         }
@@ -112,8 +101,7 @@ public class teleop_26 extends OpMode
             intake.setPower(-1);
             flywheel.setPower(-1);
         }
-        // Begin Controls
-        // Transfer activate
+
         if (gamepad1.left_trigger > 0.5 || gamepad2.left_trigger > 0.5)
         {
             transferOn = true;
@@ -132,39 +120,23 @@ public class teleop_26 extends OpMode
             flywheelOn = !flywheelOn;
         }
 
-        if (gamepad1.dpadDownWasPressed()) {
-            flywheelPower = .60;
-        }
-        if (gamepad1.dpadUpWasPressed()) {
-            flywheelPower = 0.55;
-        }
+//        if (gamepad1.dpadDownWasPressed()) {
+//            flywheelPower = .60;
+//        }
+//
+//        if (gamepad1.dpadUpWasPressed()) {
+//            flywheelPower = 0.55;
+//        }
+
         if(gamepad1.options) {
             // You could use readings from April Tags here to give a new known position to the pinpoint
             pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
+
+        // -------------- //
+            telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
+            telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));
+            telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.RADIANS));
         }
-        // End Controls
-    }
-
-    public void driveBase()
-    {
-        //Get variables from the gamepad
-        double drive_Input = gamepad1.left_stick_y;
-        double strafe_Input = gamepad1.left_stick_x;
-        double driveTurn = gamepad1.right_stick_x;
-
-        double theta = Math.atan2(drive_Input, strafe_Input);
-        double r = Math.hypot(strafe_Input, drive_Input);
-
-        theta = AngleUnit.normalizeRadians(theta - yaw);
-
-        double drive_Mod = r * Math.sin(theta);
-        double strafe_Mod = r * Math.cos(theta);
-
-        //Translate inputs to outputs for motors
-        motorBL.setPower (drive_Mod + driveTurn - strafe_Mod);
-        motorBR.setPower (drive_Mod - driveTurn - strafe_Mod);
-        motorFL.setPower (drive_Mod + driveTurn + strafe_Mod);
-        motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
     }
 
     // Begin Controls
