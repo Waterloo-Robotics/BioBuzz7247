@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
@@ -8,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -66,6 +66,10 @@ public class teleop_26 extends OpMode
         transfer = hardwareMap.get(DcMotor.class, "transfer");
         intake = hardwareMap.get(DcMotor.class, "intake");
 
+        colorSensor = hardwareMap.get(ColorSensor.class, "colorSensor");
+        RGB = hardwareMap.get(Servo.class, "RGB");
+        RGB.setPosition(0.0);
+
         // Pinpoint IMU!
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
@@ -102,6 +106,19 @@ public class teleop_26 extends OpMode
         telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.RADIANS));
 
         yaw = -pose2D.getHeading(AngleUnit.RADIANS);
+
+        double distance = ((DistanceSensor) colorSensor).getDistance(DistanceUnit.INCH);
+        if (distance < 2.5) {
+            closePollen = true;
+            RGB.setPosition(0.388);
+        } else {
+            closePollen = false;
+            RGB.setPosition(0.0);
+        }
+
+        telemetry.addData("Pollen Detected", closePollen);
+        telemetry.addData("Sensor Distance (IN)", distance);
+        telemetry.addData("Color R/G/B", colorSensor.red() + " / " + colorSensor.green() + " / " + colorSensor.blue());
 
         // call upon robot components
         flywheel();
@@ -175,7 +192,7 @@ public class teleop_26 extends OpMode
     // Begin Controls
     public void flywheel()
     {
-      // flywheelOn = gamepad1.right_bumper;
+        // flywheelOn = gamepad1.right_bumper;
 
         // Flywheel on
         if(flywheelOn){
@@ -200,7 +217,7 @@ public class teleop_26 extends OpMode
     }
     public void transfer()
     {
-        if(transferOn) {
+        if(transferOn && (!closePollen || flywheel.getPower() > 0.4)) {
             transfer.setPower(1);
         } else {
             transfer.setPower(0);
