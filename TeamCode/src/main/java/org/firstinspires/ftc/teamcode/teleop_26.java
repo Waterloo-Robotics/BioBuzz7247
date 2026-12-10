@@ -5,9 +5,11 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 // IMU Imports
@@ -28,6 +30,8 @@ public class teleop_26 extends OpMode
     private DcMotor motorFR = null;
     private DcMotor motorBL = null;
     private DcMotor motorBR = null;
+    private ColorSensor colorSensor;
+    private Servo RGB;
 
     // Robot components
     private DcMotor flywheel;
@@ -37,6 +41,7 @@ public class teleop_26 extends OpMode
     boolean intakeOn = false;
     boolean transferOn = false;
     boolean flywheelOn = false;
+    boolean closePollen = false;
     private double flywheelPower;
 
     // PP stuff
