@@ -60,9 +60,7 @@ public class teleop_26 extends OpMode
         intake = hardwareMap.get(DcMotor.class, "intake");
         flywheel.setDirection(DcMotor.Direction.REVERSE);
         flywheelPower = 0.535;
-
-        // -------------- //
-        configurePinpoint();
+        
         // Set the location of the robot - this should be the place you are starting the robot from
         pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
 
@@ -172,20 +170,6 @@ public class teleop_26 extends OpMode
         } else {
             transfer.setPower(0);
         }
-    }
-
-    // End controls
-    public void configurePinpoint(){
-
-        pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-
-        // X and Y positions
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                //X Top, Y Bottom
-                GoBildaPinpointDriver.EncoderDirection.FORWARD);
-
-        pinpoint.resetPosAndIMU();
     }
 
 }
