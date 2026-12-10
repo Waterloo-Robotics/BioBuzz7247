@@ -28,7 +28,7 @@ public class teleop_26 extends OpMode
     private DcMotor motorFR = null;
     private DcMotor motorBL = null;
     private DcMotor motorBR = null;
-
+    DaDrivebaseModule drivebase;
     // Robot components
     private DcMotor flywheel;
     private DcMotor transfer;
@@ -49,7 +49,6 @@ public class teleop_26 extends OpMode
         flywheelPower = 0.535;
         telemetry.addData("Status", "Initialized");
 
-
         // Wheel Hardware Map
         motorFR = hardwareMap.get(DcMotor.class, "motorFR");
         motorFL = hardwareMap.get(DcMotor.class, "motorFL");
@@ -64,6 +63,7 @@ public class teleop_26 extends OpMode
         // Pinpoint IMU!
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
+        drivebase = new DaDrivebaseModule(motorFL, motorBL, motorBR, motorFR, pinpoint);
         // Configure the PP
         configurePinpoint();
 
