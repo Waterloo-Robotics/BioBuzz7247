@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 @Autonomous(name="Shoot + Park", group="Robot")
-@Disabled
 
 public class ShootParkAuto extends LinearOpMode {
 

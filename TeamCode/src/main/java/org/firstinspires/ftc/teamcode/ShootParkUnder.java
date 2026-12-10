@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 @Autonomous(name="Shoot + Park Under Hive", group="Robot")
-@Disabled
 public class ShootParkUnder extends LinearOpMode {
 
     private DcMotor motorFR = null;
@@ -46,32 +45,41 @@ public class ShootParkUnder extends LinearOpMode {
         if (opModeIsActive()) {
             sleep(1000);
             // speed up flywheel
-            flywheel.setPower(-0.5);
-            sleep(3000);
+            flywheel.setPower(-0.556);
+            sleep(4500);
 
             // transfer
             intake.setPower(1);
             transfer.setPower(1);
-            sleep(1000);
+            sleep(200);
 
             intake.setPower(0);
             transfer.setPower(0);
-            sleep(1000);
+            sleep(1500);
 
             intake.setPower(1);
             transfer.setPower(1);
-            sleep(1000);
+            sleep(200);
 
             intake.setPower(0);
             transfer.setPower(0);
-            sleep(1000);
+            sleep(1500);
 
             intake.setPower(1);
             transfer.setPower(1);
-            sleep(2000);
+            sleep(200);
+
+            intake.setPower(0);
+            transfer.setPower(0);
+            flywheel.setPower(-0.54);
+            sleep(1500);
+
+            intake.setPower(1);
+            transfer.setPower(1);
+            sleep(5000);
 
             // turn off after launching
-            flywheel.setPower(0.0);
+            flywheel.setPower(0);
             intake.setPower(0);
             transfer.setPower(0);
             sleep(1000);
@@ -83,6 +91,7 @@ public class ShootParkUnder extends LinearOpMode {
         motorFR.setPower(motorPower);
         motorBL.setPower(motorPower);
         motorBR.setPower(motorPower);
+        intake.setPower(1);
         sleep(2300);
 
         // stop
@@ -107,13 +116,13 @@ public class ShootParkUnder extends LinearOpMode {
             motorFR.setPower(-motorPower);
             motorBL.setPower(-motorPower);
             motorBR.setPower(-motorPower);
-            sleep(1000);
+            sleep(1300);
 
             motorFL.setPower(0);
             motorFR.setPower(0);
             motorBL.setPower(0);
             motorBR.setPower(0);
-
+            intake.setPower(0);
           /*  sleep(500);
 
             motorFL.setPower(1);

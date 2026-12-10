@@ -6,8 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-@Autonomous(name="CybotsAuto", group="Robot")
-@Disabled
+@Autonomous(name="SecondTipAuto", group="Robot")
 public class CybotsAuto extends LinearOpMode {
 
     private DcMotor motorFR = null;

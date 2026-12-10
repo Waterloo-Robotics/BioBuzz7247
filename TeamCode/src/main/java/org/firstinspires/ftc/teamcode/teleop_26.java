@@ -46,7 +46,7 @@ public class teleop_26 extends OpMode
 
     @Override
     public void init() {
-        flywheelPower = 0.525;
+        flywheelPower = 0.535;
         telemetry.addData("Status", "Initialized");
 
 
@@ -111,13 +111,7 @@ public class teleop_26 extends OpMode
         if (gamepad1.touchpad) {
             intake.setPower(-1);
             flywheel.setPower(-1);
-        } else {
-            intakeOn = false;
-            flywheelOn = false;
-            intake.setPower(0);
-            flywheel.setPower(0);
         }
-
         // Begin Controls
         // Transfer activate
         if (gamepad1.left_trigger > 0.5 || gamepad2.left_trigger > 0.5)
@@ -176,7 +170,7 @@ public class teleop_26 extends OpMode
     // Begin Controls
     public void flywheel()
     {
-//        flywheelOn = gamepad1.right_bumper;
+      // flywheelOn = gamepad1.right_bumper;
 
         // Flywheel on
         if(flywheelOn){
