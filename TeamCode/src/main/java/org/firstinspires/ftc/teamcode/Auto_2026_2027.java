@@ -38,6 +38,11 @@ public class Auto_2026_2027 extends OpMode {
     double robotPinpointYError_prev = 0;
     double robotYawError_prev = 0;
 
+    private double max_output = 0.99;
+    private double min_output = -1;
+
+    long endTime = System.nanoTime();
+
     GoBildaPinpointDriver pinpoint;
 
     @Override
@@ -89,7 +94,6 @@ public class Auto_2026_2027 extends OpMode {
 
         // Trying to get time
         long time_current = System.nanoTime();
-        long endTime = System.nanoTime();
 
         double robotXPosition = pose2D.getX(DistanceUnit.INCH);
         double robotYPosition = pose2D.getY(DistanceUnit.INCH);
@@ -105,26 +109,11 @@ public class Auto_2026_2027 extends OpMode {
 
         double robotTotalError = Math.abs(robotPinpointXError_current) + Math.abs(robotPinpointYError_current) + Math.abs(robotYawError_current);
 
-        double drive_Input = robotPinpointXError_current / robotTotalError;
-        double strafe_Input = robotPinpointYError_current / robotTotalError;
-        double turn_Input = (robotYawError_current / robotTotalError)/4;
+        double drive_Input = PIDx.calculate(robotPinpointXError_current, robotPinpointXError_prev, time_current);
+        double strafe_Input = PIDy.calculate(robotPinpointYError_current, robotPinpointYError_prev, time_current);
+        double turn_Input = PIDyaw.calculate(robotYawError_current, robotYawError_prev, time_current);
 
-        //Auto Druve vase!
-//        auto_drivebase(robotPinpointXError, robotPinpointYError, robotYawError);
         auto_drivebase(drive_Input, strafe_Input, turn_Input);
-
-        PIDx.calculate(robotPinpointXError_current, robotPinpointXError_prev, time_current);
-        PIDy.calculate(robotPinpointYError_current, robotPinpointYError_prev, time_current);
-        PIDyaw.calculate(robotYawError_current, robotYawError_prev, time_current);
-//        if (robotYawError > 10)
-//        {
-//            auto_drivebase(0, 0, turn_Input);
-//        }
-
-//        robotPinpointXError_prev = robotPinpointXError_current;
-//        robotPinpointYError_prev = robotPinpointYError_current;
-//        robotYawError_prev = robotYawError_current;
-//
 
         telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
         telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));

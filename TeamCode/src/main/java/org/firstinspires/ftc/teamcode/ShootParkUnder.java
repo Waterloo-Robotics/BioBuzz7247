@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 @Autonomous(name="Shoot + Park Under Hive", group="Robot")
 @Disabled
-
 public class ShootParkUnder extends LinearOpMode {
 
     private DcMotor motorFR = null;

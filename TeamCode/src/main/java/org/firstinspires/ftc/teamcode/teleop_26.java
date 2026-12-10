@@ -16,6 +16,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.opencv.core.Mat;
 
 
 @TeleOp(name="teleop_26", group="Iterative OpMode")
@@ -47,6 +48,7 @@ public class teleop_26 extends OpMode
     public void init() {
         flywheelPower = 0.525;
         telemetry.addData("Status", "Initialized");
+
 
         // Wheel Hardware Map
         motorFR = hardwareMap.get(DcMotor.class, "motorFR");
@@ -101,6 +103,10 @@ public class teleop_26 extends OpMode
         intake();
         transfer();
         driveBase();
+
+        if (motorFL.getPower() > 1 || motorFR.getPower() > 1 || motorBR.getPower() > 1 || motorBL.getPower() > 1) {
+            motorFL.setPower(0.85);
+        }
 
         if (gamepad1.touchpad) {
             intake.setPower(-1);
@@ -165,7 +171,6 @@ public class teleop_26 extends OpMode
         motorBR.setPower (drive_Mod - driveTurn - strafe_Mod);
         motorFL.setPower (drive_Mod + driveTurn + strafe_Mod);
         motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
-
     }
 
     // Begin Controls
