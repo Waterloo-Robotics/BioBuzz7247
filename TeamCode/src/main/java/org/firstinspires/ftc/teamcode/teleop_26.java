@@ -42,6 +42,7 @@ public class teleop_26 extends OpMode
     boolean transferOn = false;
     boolean flywheelOn = false;
     boolean closePollen = false;
+    boolean sensorAutomationEnabled = true;
     private double flywheelPower;
 
     // PP stuff
@@ -117,6 +118,7 @@ public class teleop_26 extends OpMode
         }
 
         telemetry.addData("Pollen Detected", closePollen);
+        telemetry.addData("Sensor Automation", sensorAutomationEnabled);
         telemetry.addData("Sensor Distance (IN)", distance);
         telemetry.addData("Color R/G/B", colorSensor.red() + " / " + colorSensor.green() + " / " + colorSensor.blue());
 
@@ -156,6 +158,7 @@ public class teleop_26 extends OpMode
 
         if (gamepad1.dpadDownWasPressed()) {
             flywheelPower = .60;
+            sensorAutomationEnabled = false;
         }
         if (gamepad1.dpadUpWasPressed()) {
             flywheelPower = 0.55;
@@ -217,7 +220,7 @@ public class teleop_26 extends OpMode
     }
     public void transfer()
     {
-        if(transferOn && (!closePollen || flywheel.getPower() > 0.4)) {
+        if(transferOn && (!sensorAutomationEnabled || !closePollen || flywheel.getPower() > 0.4)) {
             transfer.setPower(1);
         } else {
             transfer.setPower(0);
