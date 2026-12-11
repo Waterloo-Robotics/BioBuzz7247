@@ -26,6 +26,7 @@ public class teleop_26 extends OpMode
 {
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
+
     private DcMotor motorFL = null;
     private DcMotor motorFR = null;
     private DcMotor motorBL = null;
@@ -52,7 +53,8 @@ public class teleop_26 extends OpMode
 
     @Override
     public void init() {
-       flywheelPower = 0.15;
+
+        flywheelPower = 0.15;
         telemetry.addData("Status", "Initialized");
 
 
@@ -112,7 +114,7 @@ public class teleop_26 extends OpMode
         int green = colorSensor.green();
         int blue = colorSensor.blue();
 
-        if (red > 150 && green > 150 && red > blue * 1.5 && green > blue * 1.5) {
+        if (red >= 45 && green >= 65 && green > blue + 15 && red > blue) {
             closePollen = true;
             RGB.setPosition(0.388);
         } else {
@@ -122,7 +124,7 @@ public class teleop_26 extends OpMode
 
         telemetry.addData("Pollen Detected", closePollen);
         telemetry.addData("Sensor Automation", sensorAutomationEnabled);
-        telemetry.addData("Color R/G/B", colorSensor.red() + " / " + colorSensor.green() + " / " + colorSensor.blue());
+        telemetry.addData("Color R/G/B", red + " / " + green + " / " + blue);
 
         // call upon robot components
         flywheel();
