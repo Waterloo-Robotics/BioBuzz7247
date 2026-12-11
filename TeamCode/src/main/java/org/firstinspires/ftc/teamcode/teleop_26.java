@@ -26,6 +26,7 @@ public class teleop_26 extends OpMode
 {
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
+
     private DcMotor motorFL = null;
     private DcMotor motorFR = null;
     private DcMotor motorBL = null;
@@ -52,6 +53,7 @@ public class teleop_26 extends OpMode
 
     @Override
     public void init() {
+
         flywheelPower = 0.535;
         telemetry.addData("Status", "Initialized");
 
@@ -108,8 +110,11 @@ public class teleop_26 extends OpMode
 
         yaw = -pose2D.getHeading(AngleUnit.RADIANS);
 
-        double distance = ((DistanceSensor) colorSensor).getDistance(DistanceUnit.INCH);
-        if (distance < 2.5) {
+        int red = colorSensor.red();
+        int green = colorSensor.green();
+        int blue = colorSensor.blue();
+
+        if (red > 150 && green > 150 && red > blue * 1.5 && green > blue * 1.5) {
             closePollen = true;
             RGB.setPosition(0.388);
         } else {
@@ -119,8 +124,7 @@ public class teleop_26 extends OpMode
 
         telemetry.addData("Pollen Detected", closePollen);
         telemetry.addData("Sensor Automation", sensorAutomationEnabled);
-        telemetry.addData("Sensor Distance (IN)", distance);
-        telemetry.addData("Color R/G/B", colorSensor.red() + " / " + colorSensor.green() + " / " + colorSensor.blue());
+        telemetry.addData("Color R/G/B", red + " / " + green + " / " + blue);
 
         // call upon robot components
         flywheel();
