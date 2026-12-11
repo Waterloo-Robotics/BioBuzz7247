@@ -52,7 +52,7 @@ public class teleop_26 extends OpMode
 
     @Override
     public void init() {
-        flywheelPower = 0.535;
+       flywheelPower = 0.15;
         telemetry.addData("Status", "Initialized");
 
 
@@ -220,7 +220,7 @@ public class teleop_26 extends OpMode
     }
     public void transfer()
     {
-        if(transferOn && (!sensorAutomationEnabled || !closePollen || flywheel.getPower() > 0.4)) {
+        if(transferOn && (!sensorAutomationEnabled || !closePollen || flywheel.getPower() > 0.1)) {
             transfer.setPower(1);
         } else {
             transfer.setPower(0);
