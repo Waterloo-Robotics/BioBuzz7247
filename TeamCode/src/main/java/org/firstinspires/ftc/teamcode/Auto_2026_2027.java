@@ -18,6 +18,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.opencv.core.Mat;
 
+import modules.DaDrivebaseModule;
+
 @Autonomous(name="Auto_2026_2027", group="Robot")
 public class Auto_2026_2027 extends OpMode {
 
@@ -26,6 +28,9 @@ public class Auto_2026_2027 extends OpMode {
     private DcMotor motorFL = null;
     private DcMotor motorBR = null;
     private DcMotor motorBL = null;
+    DaDrivebaseModule drivebase;
+
+    // -------------- //
     private DcMotor flywheel;
     private DcMotor transfer;
     private DcMotor intake;
@@ -67,6 +72,9 @@ public class Auto_2026_2027 extends OpMode {
         motorFL.setDirection(DcMotor.Direction.REVERSE);
         motorBL.setDirection(DcMotor.Direction.REVERSE);
         motorBR.setDirection(DcMotor.Direction.FORWARD);
+        drivebase = new DaDrivebaseModule(motorFL, motorBL, motorBR, motorFR, pinpoint);
+        new DaDrivebaseModule(motorBL, motorBR, motorFR, motorFL, pinpoint);
+
     }
 
     @Override
@@ -77,9 +85,9 @@ public class Auto_2026_2027 extends OpMode {
         final PID PIDyaw = new PID(0.5, 0, 0.2);
 
         pinpoint.update();
+        drivebase.update_driveBase(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         Pose2D pose2D = pinpoint.getPosition();
 
-        yaw = - pose2D.getHeading(AngleUnit.DEGREES);
 
 // where robot going
         // position 1
@@ -113,12 +121,11 @@ public class Auto_2026_2027 extends OpMode {
         double strafe_Input = PIDy.calculate(robotPinpointYError_current, robotPinpointYError_prev, time_current);
         double turn_Input = PIDyaw.calculate(robotYawError_current, robotYawError_prev, time_current);
 
-        auto_drivebase(drive_Input, strafe_Input, turn_Input);
-
         telemetry.addData("X coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
         telemetry.addData("Y coordinate (IN)", pose2D.getY(DistanceUnit.INCH));
         telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.DEGREES));
     }
+
 
     public void configurePinpoint(){
 
@@ -152,8 +159,7 @@ public class Auto_2026_2027 extends OpMode {
         telemetry.addData("X Error", drive_Input);
         telemetry.addData("Y Error", strafe_Input);
 
-        }
-
+    }
     private static class PID{
         double kP;
         double kI;
