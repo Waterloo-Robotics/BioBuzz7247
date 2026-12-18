@@ -45,7 +45,7 @@ public class ShootParkUnder extends LinearOpMode {
         if (opModeIsActive()) {
             sleep(1000);
             // speed up flywheel
-            flywheel.setPower(-0.556);
+            flywheel.setPower(-0.55);
             sleep(4500);
 
             // transfer
