@@ -96,17 +96,17 @@ public class ShootUnderShootPark extends LinearOpMode {
             motorFR.setPower(-0.5);
             motorFL.setPower(0.5);
             motorBL.setPower(0.5);
-            sleep(1450);
+            sleep(1250);
 
-            // forward over field
-      motorFL.setPower(1);
-        motorBL.setPower(1);
-        motorBR.setPower(1);
-        intake.setPower(1);
-        transfer.setPower(0.3);
-        sleep(1500);
+//            // forward over field
+          motorFL.setPower(1);
+          motorBL.setPower(1);
+          motorBR.setPower(1);
+          motorFR.setPower(1);
+          intake.setPower(1);
+          transfer.setPower(0.3);
+          sleep(1500);
 
-            motorFR.setPower(1);
         // stop
         motorFL.setPower(0);
         motorFR.setPower(0);
@@ -122,78 +122,78 @@ public class ShootUnderShootPark extends LinearOpMode {
             motorBL.setPower(motorPower);
             sleep(1200); */
 
-            // get against wall
-            motorBR.setPower(-motorPower);
-            motorFR.setPower(-motorPower);
-            motorFL.setPower(-motorPower);
-            motorBL.setPower(-motorPower);
-            sleep(1000);
-
-
-            // =--=-=-==-=----SECOND SHOT----==-=-=--==-=-=-=
-            motorFL.setPower(0);
-            motorFR.setPower(0);
-            motorBL.setPower(0);
-            motorBR.setPower(0);
-            sleep(100);
-            // speed up flywheel
-           flywheel.setPower(-0.48);
-            sleep(4000);
-
-            // transfer
-            intake.setPower(1);
-            transfer.setPower(1);
-            sleep(2000);
-
-            // turn off after launching
-            flywheel.setPower(0);
-            transfer.setPower(0);
-            intake.setPower(0);
-            sleep(200);
-
-            // END OF SECOND SHOT -==-=--=-==--=
-
-            // forward to pass flower
-            motorBR.setPower(-0.3);
-            motorFR.setPower(-0.3);
-            motorFL.setPower(-0.3);
-            motorBL.setPower(-0.3);
-            sleep(800);
-
-            motorBR.setPower(0);
-            motorFR.setPower(0);
-            motorFL.setPower(0);
-            motorBL.setPower(0);
-            sleep(100);
-
-            // turn right
-            motorBL.setPower(0);
-            motorFL.setPower(0);
-            motorBR.setPower(-1);
-            motorFR.setPower(-1);
-            sleep(900);
-
-            // Park
-            motorBR.setPower(-0.9);
-            motorFR.setPower(-0.9);
-            motorFL.setPower(-0.9);
-            motorBL.setPower(-0.9);
-            sleep(300);
-
-
-          /*  sleep(500);
-
-            motorFL.setPower(1);
-            motorFR.setPower(1);
-            motorBL.setPower(1);
-            motorBR.setPower(1);
-
-            sleep(200);
-            motorFL.setPower(0);
-            motorFR.setPower(0);
-            motorBL.setPower(0);
-            motorBR.setPower(0); */
-            // go right
+//            // get against wall
+//            motorBR.setPower(-motorPower);
+//            motorFR.setPower(-motorPower);
+//            motorFL.setPower(-motorPower);
+//            motorBL.setPower(-motorPower);
+//            sleep(1000);
+//
+//
+//            // =--=-=-==-=----SECOND SHOT----==-=-=--==-=-=-=
+//            motorFL.setPower(0);
+//            motorFR.setPower(0);
+//            motorBL.setPower(0);
+//            motorBR.setPower(0);
+//            sleep(100);
+//            // speed up flywheel
+//           flywheel.setPower(-0.48);
+//            sleep(4000);
+//
+//            // transfer
+//            intake.setPower(1);
+//            transfer.setPower(1);
+//            sleep(2000);
+//
+//            // turn off after launching
+//            flywheel.setPower(0);
+//            transfer.setPower(0);
+//            intake.setPower(0);
+//            sleep(200);
+//
+//            // END OF SECOND SHOT -==-=--=-==--=
+//
+//            // forward to pass flower
+//            motorBR.setPower(-0.3);
+//            motorFR.setPower(-0.3);
+//            motorFL.setPower(-0.3);
+//            motorBL.setPower(-0.3);
+//            sleep(800);
+//
+//            motorBR.setPower(0);
+//            motorFR.setPower(0);
+//            motorFL.setPower(0);
+//            motorBL.setPower(0);
+//            sleep(100);
+//
+//            // turn right
+//            motorBL.setPower(0);
+//            motorFL.setPower(0);
+//            motorBR.setPower(-1);
+//            motorFR.setPower(-1);
+//            sleep(900);
+//
+//            // Park
+//            motorBR.setPower(-0.9);
+//            motorFR.setPower(-0.9);
+//            motorFL.setPower(-0.9);
+//            motorBL.setPower(-0.9);
+//            sleep(300);
+//
+//
+//          /*  sleep(500);
+//
+//            motorFL.setPower(1);
+//            motorFR.setPower(1);
+//            motorBL.setPower(1);
+//            motorBR.setPower(1);
+//
+//            sleep(200);
+//            motorFL.setPower(0);
+//            motorFR.setPower(0);
+//            motorBL.setPower(0);
+//            motorBR.setPower(0); */
+//            // go right
 
 
 
