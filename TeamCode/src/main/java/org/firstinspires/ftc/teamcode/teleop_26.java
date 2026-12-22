@@ -54,7 +54,7 @@ public class teleop_26 extends OpMode
     @Override
     public void init() {
 
-        flywheelPower = 0.53;
+        flywheelPower = 0.468;
         telemetry.addData("Status", "Initialized");
 
 
