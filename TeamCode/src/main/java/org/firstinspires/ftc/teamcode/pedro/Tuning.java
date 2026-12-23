@@ -10,8 +10,8 @@ import org.firstinspires.ftc.teamcode.pedro.procedures.PinpointTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
 // STAGE 2 imports (uncomment with the ForesightTuner and Foresight lines below):
-// import com.pedropathing.algorithm.Foresight;
-// import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
+ import com.pedropathing.algorithm.Foresight;
+ import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
 
 public class Tuning {
 
@@ -31,12 +31,12 @@ public class Tuning {
 
     // STEP 3 (STAGE 2): path-following gains. Needs drivetrainConfig and
     // localizerConfig to be correct first. Uncomment after Step 2 passes the tests.
-    // @Tuner
-    // public static Procedure foresightTuner() {
-    //     return new ForesightTuner(
-    //             hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig),
-    //             hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig));
-    // }
+     @Tuner
+     public static Procedure foresightTuner() {
+         return new ForesightTuner(
+                 hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig),
+                 hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig));
+     }
 
     // TESTS. In stage 1 the algorithm is null, so only the localization, odometry,
     // and pose tests work. In stage 2, replace null with the Foresight line to
