@@ -9,6 +9,10 @@ import org.firstinspires.ftc.teamcode.pedro.procedures.MecanumTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.PinpointTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
+// STAGE 2 imports (uncomment with the ForesightTuner and Foresight lines below):
+ import com.pedropathing.algorithm.Foresight;
+ import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
+
 public class Tuning {
 
     @Tuner
@@ -21,13 +25,14 @@ public class Tuning {
         return new PinpointTuner();
     }
 
-    @Tuner
-    public static Procedure foresightTuner() {
-        return new ForesightTuner(
-                h -> new PinpointLocalizer(h, Constants.localizerConfig),
-                h -> new Mecanum(h, Constants.drivetrainConfig)
-        );
-    }
+    // STEP 3 (STAGE 2): path-following gains. Needs drivetrainConfig and
+    // localizerConfig to be correct first. Uncomment after Step 2 passes the tests.
+     @Tuner
+     public static Procedure foresightTuner() {
+         return new ForesightTuner(
+                 hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig),
+                 hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig));
+     }
 
     @Tuner
     public static Procedure tests() {
