@@ -135,7 +135,6 @@ public class teleop_26 extends OpMode
         telemetry.addData("Color R/G/B", red + " / " + green + " / " + blue);
 
         // call upon robot components
-        flywheel();
         intake();
         transfer();
         driveBase();
@@ -171,27 +170,17 @@ public class teleop_26 extends OpMode
         if (gamepad1.left_trigger >0.5  || gamepad2.left_trigger > 0.5) {
             flywheelRPM = 0;
         }
-
-
-//        flywheelRPM += gamepad1.right_trigger * 25;
-//        flywheelRPM -= gamepad1.left_trigger * 25;
-
         flywheelRPM = Math.max(0, Math.min(4200, flywheelRPM));
         flywheelControl.set_speed((int) flywheelRPM);
         // Flywheel Power
         flywheelControl.set_speed((int) flywheelRPM);
 
-//        if (gamepad1.dpadDownWasPressed()) {
-//            flywheelPower = .60;
-//            sensorAutomationEnabled = false;
-//        }
-//        if (gamepad1.dpadUpWasPressed()) {
-//            flywheelPower = 0.55;
-//        }
+        // Press 3 Line button to reset PP
         if(gamepad1.options) {
             // You could use readings from April Tags here to give a new known position to the pinpoint
             pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
         }
+
         // Telemetry for Controls
         telemetry.addData("Flywheel RPM", flywheelRPM);
         telemetry.addData("PID Error", flywheelControl.pid_controller.error);
@@ -225,20 +214,7 @@ public class teleop_26 extends OpMode
     }
 
     // Begin Controls
-    public void flywheel()
-    {
-        // flywheelOn = gamepad1.right_bumper;
 
-        // Flywheel on
-//        if(flywheelOn){
-//            flywheelRPM = 2153;
-//        }
-//        else{
-//            flywheelRPM = 0 ;
-//        }
-
-        // Intake activate
-    }
 
     public void intake() //Intake Function
     {
