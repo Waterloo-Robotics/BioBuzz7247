@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.teamcode.flywheelModule;
+
 
 // IMU Imports
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -35,6 +37,7 @@ public class teleop_26 extends OpMode
     private Servo RGB;
 
     // Robot components
+    private flywheelModule flywheelControl;
     private DcMotor flywheel;
     private DcMotor transfer;
     private DcMotor intake;
@@ -45,6 +48,8 @@ public class teleop_26 extends OpMode
     boolean closePollen = false;
     boolean sensorAutomationEnabled = true;
     private double flywheelPower;
+    private double flywheelRPM;
+
 
     // PP stuff
     GoBildaPinpointDriver pinpoint;
@@ -54,7 +59,7 @@ public class teleop_26 extends OpMode
     @Override
     public void init() {
 
-        flywheelPower = 0.468;
+        flywheelPower = 0.438;
         telemetry.addData("Status", "Initialized");
 
 
@@ -84,6 +89,9 @@ public class teleop_26 extends OpMode
         motorFR.setDirection(DcMotor.Direction.FORWARD);
         motorBR.setDirection(DcMotor.Direction.FORWARD);
 
+        // Modules
+        flywheelControl = new flywheelModule(flywheel);
+        flywheelRPM = 0;
         flywheel.setDirection(DcMotor.Direction.REVERSE);
 
 
@@ -142,36 +150,56 @@ public class teleop_26 extends OpMode
         }
         // Begin Controls
         // Transfer activate
-        if (gamepad1.left_trigger > 0.5 || gamepad2.left_trigger > 0.5)
+        if (gamepad1.right_bumper  || gamepad2.right_bumper)
         {
             transferOn = true;
         } else {
             transferOn= false;
         }
 
-        if (gamepad1.right_trigger > 0.5 || gamepad2.left_trigger > 0.5)
+        if (gamepad1.left_bumper  || gamepad2.left_bumper )
         {
             intakeOn = !intakeOn;
         } else {
             intakeOn = false;
         }
 
-        if (gamepad1.rightBumperWasReleased() || gamepad2.rightBumperWasReleased()) {
-            flywheelOn = !flywheelOn;
+        // Flywheel Stuff
+        if (gamepad1.right_trigger >0.5  || gamepad2.right_trigger > 0.5) {
+            flywheelRPM = 2153;
+        }
+        if (gamepad1.left_trigger >0.5  || gamepad2.left_trigger > 0.5) {
+            flywheelRPM = 0;
         }
 
-        if (gamepad1.dpadDownWasPressed()) {
-            flywheelPower = .60;
-            sensorAutomationEnabled = false;
-        }
-        if (gamepad1.dpadUpWasPressed()) {
-            flywheelPower = 0.55;
-        }
+
+//        flywheelRPM += gamepad1.right_trigger * 25;
+//        flywheelRPM -= gamepad1.left_trigger * 25;
+
+        flywheelRPM = Math.max(0, Math.min(4200, flywheelRPM));
+        flywheelControl.set_speed((int) flywheelRPM);
+        // Flywheel Power
+        flywheelControl.set_speed((int) flywheelRPM);
+
+//        if (gamepad1.dpadDownWasPressed()) {
+//            flywheelPower = .60;
+//            sensorAutomationEnabled = false;
+//        }
+//        if (gamepad1.dpadUpWasPressed()) {
+//            flywheelPower = 0.55;
+//        }
         if(gamepad1.options) {
             // You could use readings from April Tags here to give a new known position to the pinpoint
             pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
         }
-        // End Controls
+        // Telemetry for Controls
+        telemetry.addData("Flywheel RPM", flywheelRPM);
+        telemetry.addData("PID Error", flywheelControl.pid_controller.error);
+        telemetry.addData("Motor Speed", flywheelControl.motor_speed_rpm);
+        telemetry.addData("Feedforward", flywheelControl.feedforward_power);
+        telemetry.addData("PID Power", flywheelControl.pid_power);
+        telemetry.update();
+
     }
 
     public void driveBase()
@@ -202,19 +230,19 @@ public class teleop_26 extends OpMode
         // flywheelOn = gamepad1.right_bumper;
 
         // Flywheel on
-        if(flywheelOn){
-            flywheel.setPower(flywheelPower);
-        }
-        else{
-            flywheel.setPower(0);
-        }
+//        if(flywheelOn){
+//            flywheelRPM = 2153;
+//        }
+//        else{
+//            flywheelRPM = 0 ;
+//        }
 
         // Intake activate
     }
 
     public void intake() //Intake Function
     {
-//        intakeOn = gamepad1.left_bumper;
+        intakeOn = gamepad1.left_bumper;
         if(intakeOn){
             intake.setPower(1);
         }
