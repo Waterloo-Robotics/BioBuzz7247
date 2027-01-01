@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Modules;
 
-// Note from Brayyten - I think this is used for the light sensor?
 public class Table2D
 {
     private float tableX[];
