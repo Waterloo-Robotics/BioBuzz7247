@@ -19,7 +19,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 @TeleOp(name="teleop_26", group="Iterative OpMode")
 public class teleop_26 extends OpMode
 {
-    // Declare OpMode members.
+    // - - - Declare OpMode members. - - - //
     private ElapsedTime runtime = new ElapsedTime();
 
     private DcMotor motorFL = null;
@@ -29,7 +29,7 @@ public class teleop_26 extends OpMode
     private ColorSensor colorSensor;
     private Servo RGB;
 
-    // Robot components
+    // - - - Robot components - - - //
     private flywheelModule flywheelControl;
     private DcMotor flywheel;
     private DcMotor transfer;
@@ -44,11 +44,11 @@ public class teleop_26 extends OpMode
     private double flywheelRPM;
 
 
-    // PP stuff
+    // - - - PP stuff - - - //
     GoBildaPinpointDriver pinpoint;
-
     private double yaw;
 
+    // - - - - - - - - - - //
     @Override
     public void init() {
 
@@ -56,13 +56,13 @@ public class teleop_26 extends OpMode
         telemetry.addData("Status", "Initialized");
 
 
-        // Wheel Hardware Map
+        //  - - -  Wheel Hardware Map - - - //
         motorFR = hardwareMap.get(DcMotor.class, "motorFR");
         motorFL = hardwareMap.get(DcMotor.class, "motorFL");
         motorBL = hardwareMap.get(DcMotor.class, "motorBL");
         motorBR = hardwareMap.get(DcMotor.class, "motorBR");
 
-        // Robot Components Hardware Map
+        // - - - Robot Components Hardware Map - - - //
         flywheel = hardwareMap.get(DcMotor.class, "flywheel");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
         intake = hardwareMap.get(DcMotor.class, "intake");
@@ -71,10 +71,10 @@ public class teleop_26 extends OpMode
         RGB = hardwareMap.get(Servo.class, "RGB");
         RGB.setPosition(0.0);
 
-        // Pinpoint IMU!
+        // - - - Pinpoint IMU! - - - //
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        // Configure the PP
+        // - - - Configure the PP - - - //
         configurePinpoint();
 
         motorFL.setDirection(DcMotor.Direction.REVERSE);
@@ -82,7 +82,7 @@ public class teleop_26 extends OpMode
         motorFR.setDirection(DcMotor.Direction.FORWARD);
         motorBR.setDirection(DcMotor.Direction.FORWARD);
 
-        // Modules
+        // - - - Module Content - - - //
         flywheelControl = new flywheelModule(flywheel);
         flywheelRPM = 0;
         flywheel.setDirection(DcMotor.Direction.REVERSE);
@@ -102,6 +102,7 @@ public class teleop_26 extends OpMode
 
     @Override
     public void loop() {
+        // - - - PP Stuff - - - //
         pinpoint.update();
         Pose2D pose2D = pinpoint.getPosition();
 
@@ -111,6 +112,7 @@ public class teleop_26 extends OpMode
 
         yaw = -pose2D.getHeading(AngleUnit.RADIANS);
 
+        // - - - Color Sensor Stuff  - - - //
         int red = colorSensor.red();
         int green = colorSensor.green();
         int blue = colorSensor.blue();
@@ -123,25 +125,22 @@ public class teleop_26 extends OpMode
             RGB.setPosition(0.0);
         }
 
-        telemetry.addData("Pollen Detected", closePollen);
-        telemetry.addData("Sensor Automation", sensorAutomationEnabled);
-        telemetry.addData("Color R/G/B", red + " / " + green + " / " + blue);
-
-        // call upon robot components
+        // - - - Robot Components  - - - //
         intake();
         transfer();
         driveBase();
 
-        if (motorFL.getPower() > 1 || motorFR.getPower() > 1 || motorBR.getPower() > 1 || motorBL.getPower() > 1) {
-            motorFL.setPower(0.85);
-        }
+        // Don't think this does anything . . . Kyeler might of put this here as an example?
+//        if (motorFL.getPower() > 1 || motorFR.getPower() > 1 || motorBR.getPower() > 1 || motorBL.getPower() > 1) {
+//            motorFL.setPower(0.85);
+//        }
 
+        // - - - Controls - - - //
         if (gamepad1.touchpad) {
             intake.setPower(-1);
             flywheel.setPower(-1);
         }
-        // Begin Controls
-        // Transfer activate
+
         if (gamepad1.right_bumper  || gamepad2.right_bumper)
         {
             transferOn = true;
@@ -156,7 +155,6 @@ public class teleop_26 extends OpMode
             intakeOn = false;
         }
 
-        // Flywheel Stuff
         if (gamepad1.right_trigger >0.5  || gamepad2.right_trigger > 0.5) {
             flywheelRPM = 2153;
         }
@@ -165,7 +163,8 @@ public class teleop_26 extends OpMode
         }
         flywheelRPM = Math.max(0, Math.min(4200, flywheelRPM));
         flywheelControl.set_speed((int) flywheelRPM);
-        // Flywheel Power
+
+        // - - - Flywheel Power - - - //
         flywheelControl.set_speed((int) flywheelRPM);
 
         // Press 3 Line button to reset PP
@@ -174,14 +173,17 @@ public class teleop_26 extends OpMode
             pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
         }
 
-        // Telemetry for Controls
+        // - - - Telemetry - - - //
         telemetry.addData("Flywheel RPM", flywheelRPM);
         telemetry.addData("PID Error", flywheelControl.pid_controller.error);
         telemetry.addData("Motor Speed", flywheelControl.motor_speed_rpm);
         telemetry.addData("Feedforward", flywheelControl.feedforward_power);
         telemetry.addData("PID Power", flywheelControl.pid_power);
         telemetry.update();
-
+        // - - - - - - - - - //
+        telemetry.addData("Pollen Detected", closePollen);
+        telemetry.addData("Sensor Automation", sensorAutomationEnabled);
+        telemetry.addData("Color R/G/B", red + " / " + green + " / " + blue);
     }
 
     public void driveBase()
@@ -206,10 +208,7 @@ public class teleop_26 extends OpMode
         motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
     }
 
-    // Begin Controls
-
-
-    public void intake() //Intake Function
+    public void intake()
     {
         intakeOn = gamepad1.left_bumper;
         if(intakeOn){
@@ -228,7 +227,6 @@ public class teleop_26 extends OpMode
         }
     }
 
-    // End controls
     public void configurePinpoint(){
 
         pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
