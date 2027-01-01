@@ -15,11 +15,20 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+
+import org.firstinspires.ftc.teamcode.Modules.flywheelModule;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "PedroPathingTestAuto", group = "Autonomous")
-public class PedroPathingTestAuto extends LinearOpMode {
+@Autonomous(name = "ShootShootPark", group = "Autonomous")
+public class ShootShootPark extends LinearOpMode {
+
+    private flywheelModule flywheelControl;
+    private DcMotor flywheel;
+    private double flywheelRPM;
+
+
 
     private Follower follower;
 
@@ -29,17 +38,18 @@ public class PedroPathingTestAuto extends LinearOpMode {
 
     private final Pose start = poseFactory.of(58.75, 10.75, 90);
     private final Pose point1 = poseFactory.of(58.74, 23.3481, 90.0455);
-    private final Pose point2 = poseFactory.of(58.75, 138.75, -90.005);
-    private final Pose point3 = poseFactory.of(60.75, 121.75, -83.2902);
+    private final Pose point2 = poseFactory.of(54.75, 137.75, -88.0025);
+    private final Pose point3 = poseFactory.of(60.75, 121.75, -69.444);
     private final Pose point4 = poseFactory.of(10.75, 126.75, -5.7106);
-    // Autonomous routine
+
     public Command autoRoutine() {
         return sequential(
 
-                waitMs(4000),
+                Flywheel_on(),
+                waitMs(6000),
                 follow(follower, path1()),
                 follow(follower, path2()),
-                waitMs(4000),
+                waitMs(6000),
                 follow(follower, path3()),
                 follow(follower, path4())
         );
@@ -47,6 +57,13 @@ public class PedroPathingTestAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
+        flywheelControl = new flywheelModule(flywheel);
+        flywheelRPM = 0;
+        flywheel.setDirection(DcMotor.Direction.REVERSE);
+        flywheelRPM = Math.max(0, Math.min(4200, flywheelRPM));
+        flywheelControl.set_speed((int) flywheelRPM);
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -70,6 +87,13 @@ public class PedroPathingTestAuto extends LinearOpMode {
 
             telemetry.update();
         }
+    }
+
+    private  Flywheel_on(){
+        flywheelRPM = 2153;
+    }
+    private  Flywheel_off(){
+        flywheelRPM = 0;
     }
 
     public Path path1() {

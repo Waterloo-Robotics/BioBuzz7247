@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-@Autonomous(name="Shoot + Park", group="Robot")
+@Autonomous(name="TBShootParkAuto", group="Robot")
 
-public class ShootParkAuto extends LinearOpMode {
+public class TBShootParkAuto extends LinearOpMode {
 
     private DcMotor motorFR = null;
     private DcMotor motorFL = null;
