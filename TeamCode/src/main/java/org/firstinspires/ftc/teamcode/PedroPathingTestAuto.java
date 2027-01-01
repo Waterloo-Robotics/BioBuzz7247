@@ -25,16 +25,21 @@ public class PedroPathingTestAuto extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(58.7, 8, 90);
-    private final Pose point1 = poseFactory.of(58.74, 23.3481, 89.8507);
-    private final Pose point2 = poseFactory.of(58.75, 134.75, -90.0051);
-    private final Pose point3 = poseFactory.of(60.75, 121.75, -81.2538);
-    private final Pose point4 = poseFactory.of(6.75, 114.75, 7.386);
+
+
+    private final Pose start = poseFactory.of(58.75, 10.75, 90);
+    private final Pose point1 = poseFactory.of(58.74, 23.3481, 90.0455);
+    private final Pose point2 = poseFactory.of(58.75, 138.75, -90.005);
+    private final Pose point3 = poseFactory.of(60.75, 121.75, -83.2902);
+    private final Pose point4 = poseFactory.of(10.75, 126.75, -5.7106);
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+
+                waitMs(4000),
                 follow(follower, path1()),
                 follow(follower, path2()),
+                waitMs(4000),
                 follow(follower, path3()),
                 follow(follower, path4())
         );
