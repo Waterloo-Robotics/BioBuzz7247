@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.Modules.flywheelModule;
@@ -77,10 +78,10 @@ public class teleop_26 extends OpMode
         // Configure the PP
         configurePinpoint();
 
-        motorFL.setDirection(DcMotor.Direction.REVERSE);
-        motorBL.setDirection(DcMotor.Direction.REVERSE);
-        motorFR.setDirection(DcMotor.Direction.FORWARD);
-        motorBR.setDirection(DcMotor.Direction.FORWARD);
+        motorFL.setDirection(DcMotor.Direction.FORWARD);
+        motorBL.setDirection(DcMotor.Direction.FORWARD);
+        motorFR.setDirection(DcMotor.Direction.REVERSE);
+        motorBR.setDirection(DcMotor.Direction.REVERSE);
 
         // Modules
         flywheelControl = new flywheelModule(flywheel);
@@ -200,10 +201,21 @@ public class teleop_26 extends OpMode
         double strafe_Mod = r * Math.cos(theta);
 
         //Translate inputs to outputs for motors
-        motorBL.setPower (drive_Mod + driveTurn - strafe_Mod);
-        motorBR.setPower (drive_Mod - driveTurn - strafe_Mod);
-        motorFL.setPower (drive_Mod + driveTurn + strafe_Mod);
-        motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
+
+        motorBL.setPower (drive_Mod - driveTurn + strafe_Mod);
+        motorBR.setPower (drive_Mod + driveTurn - strafe_Mod);
+        motorFL.setPower (drive_Mod - driveTurn - strafe_Mod);
+        motorFR.setPower (drive_Mod + driveTurn + strafe_Mod);
+
+//        motorBL.setPower (drive_Mod + driveTurn + strafe_Mod);
+//        motorBR.setPower (drive_Mod - driveTurn - strafe_Mod);
+//        motorFL.setPower (drive_Mod + driveTurn - strafe_Mod);
+//        motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
+
+//        motorBL.setPower (drive_Mod + driveTurn - strafe_Mod);
+//        motorBR.setPower (drive_Mod - driveTurn - strafe_Mod);
+//        motorFL.setPower (drive_Mod + driveTurn + strafe_Mod);
+//        motorFR.setPower (drive_Mod - driveTurn + strafe_Mod);
     }
 
     // Begin Controls
