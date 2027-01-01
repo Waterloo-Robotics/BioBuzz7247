@@ -20,7 +20,7 @@ import org.opencv.core.Mat;
 
 @Autonomous(name="Auto_2026_2027", group="Robot")
 public class Auto_2026_2027 extends OpMode {
-
+//hi
     //---Declare OpMode members.---//
     private DcMotor motorFR = null;
     private DcMotor motorFL = null;
