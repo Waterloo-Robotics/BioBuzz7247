@@ -24,9 +24,9 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous(name = "ShootShootPark", group = "Autonomous")
 public class ShootShootPark extends LinearOpMode {
 
-    private flywheelModule flywheelControl;
-    private DcMotor flywheel;
-    private double flywheelRPM;
+//    private flywheelModule flywheelControl;
+//    private DcMotor flywheel;
+//    private double flywheelRPM;
 
 
 
@@ -45,7 +45,7 @@ public class ShootShootPark extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
 
-                Flywheel_on(),
+//                Flywheel_on(),
                 waitMs(6000),
                 follow(follower, path1()),
                 follow(follower, path2()),
@@ -57,12 +57,12 @@ public class ShootShootPark extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
-        flywheelControl = new flywheelModule(flywheel);
-        flywheelRPM = 0;
-        flywheel.setDirection(DcMotor.Direction.REVERSE);
-        flywheelRPM = Math.max(0, Math.min(4200, flywheelRPM));
-        flywheelControl.set_speed((int) flywheelRPM);
+//        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
+//        flywheelControl = new flywheelModule(flywheel);
+//        flywheelRPM = 0;
+//        flywheel.setDirection(DcMotor.Direction.REVERSE);
+//        flywheelRPM = Math.max(0, Math.min(4200, flywheelRPM));
+//        flywheelControl.set_speed((int) flywheelRPM);
 
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
@@ -89,12 +89,12 @@ public class ShootShootPark extends LinearOpMode {
         }
     }
 
-    private  Flywheel_on(){
-        flywheelRPM = 2153;
-    }
-    private  Flywheel_off(){
-        flywheelRPM = 0;
-    }
+//    private  Flywheel_on(){
+//        flywheelRPM = 2153;
+//    }
+//    private  Flywheel_off(){
+//        flywheelRPM = 0;
+//    }
 
     public Path path1() {
         return Paths.line(start, point1).tangent();
